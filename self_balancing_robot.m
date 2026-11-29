@@ -139,7 +139,7 @@ pendulum = plot([position(1), tipX], [pivotY, tipY], 'r-', 'LineWidth', 6);
 topMarker = plot(tipX, tipY, 'o', 'MarkerSize', 16, 'MarkerFaceColor', 'r', 'MarkerEdgeColor', 'k');
 timeLabel = text(min(position)-0.45, 0.95, '', 'FontSize', 12);
 video = VideoWriter('robot_animation.mp4', 'MPEG-4');
-video.FrameRate = 40;
+video.FrameRate = 320;
 open(video);
 
 for k = 1:5:length(t)
