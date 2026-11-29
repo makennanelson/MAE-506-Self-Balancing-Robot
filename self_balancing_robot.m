@@ -131,7 +131,7 @@ wheel2 = rectangle('Position', ...
     [position(1)+0.11-wheelRadius, 0, 2*wheelRadius, 2*wheelRadius], ...
     'Curvature', [1 1], 'FaceColor', [0.2 0.2 0.2]);
 
-% Create pendulum
+%% Animate robot and save video
 L = 0.60;          
 cartWidth = 0.35;
 cartHeight = 0.15;
