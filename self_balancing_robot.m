@@ -101,36 +101,6 @@ xlabel('Time (s)');
 ylabel('Force (N)');
 title('Drive Force');
 
-% Animate the robot and save a video
-L = 0.60;          
-cartWidth = 0.35;
-cartHeight = 0.15;
-wheelRadius = 0.055;
-cartY = 0.11;
-pivotY = cartY + cartHeight;
-
-figure;
-hold on;
-grid on;
-axis equal;
-xlim([min(position)-0.5, max(position)+0.5]);
-ylim([-0.05, 1.05]);
-xlabel('Position (m)');
-ylabel('Height (m)');
-title('Self-Balancing Robot Simulation');
-plot(xlim, [0 0], 'k', 'LineWidth', 2);
-
-% Create cart and wheels
-cart = rectangle('Position', ...
-    [position(1)-cartWidth/2, cartY, cartWidth, cartHeight], ...
-    'FaceColor', [0.2 0.4 0.8]);
-wheel1 = rectangle('Position', ...
-    [position(1)-0.11-wheelRadius, 0, 2*wheelRadius, 2*wheelRadius], ...
-    'Curvature', [1 1], 'FaceColor', [0.2 0.2 0.2]);
-wheel2 = rectangle('Position', ...
-    [position(1)+0.11-wheelRadius, 0, 2*wheelRadius, 2*wheelRadius], ...
-    'Curvature', [1 1], 'FaceColor', [0.2 0.2 0.2]);
-
 %% Animate robot and save video
 L = 0.60;          
 cartWidth = 0.35;
