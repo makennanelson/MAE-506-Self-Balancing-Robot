@@ -132,6 +132,36 @@ wheel2 = rectangle('Position', ...
     'Curvature', [1 1], 'FaceColor', [0.2 0.2 0.2]);
 
 % Create pendulum
+L = 0.60;          
+cartWidth = 0.35;
+cartHeight = 0.15;
+wheelRadius = 0.055;
+cartY = 0.11;
+pivotY = cartY + cartHeight;
+
+figure;
+hold on;
+grid on;
+axis equal;
+xlim([min(position)-0.5, max(position)+0.5]);
+ylim([-0.05, 1.05]);
+xlabel('Position (m)');
+ylabel('Height (m)');
+title('Self-Balancing Robot Simulation');
+plot(xlim, [0 0], 'k', 'LineWidth', 2);
+
+% Create cart and wheels
+cart = rectangle('Position', ...
+    [position(1)-cartWidth/2, cartY, cartWidth, cartHeight], ...
+    'FaceColor', [0.2 0.4 0.8]);
+wheel1 = rectangle('Position', ...
+    [position(1)-0.11-wheelRadius, 0, 2*wheelRadius, 2*wheelRadius], ...
+    'Curvature', [1 1], 'FaceColor', [0.2 0.2 0.2]);
+wheel2 = rectangle('Position', ...
+    [position(1)+0.11-wheelRadius, 0, 2*wheelRadius, 2*wheelRadius], ...
+    'Curvature', [1 1], 'FaceColor', [0.2 0.2 0.2]);
+
+% Create pendulum
 theta = z(1,3);
 tipX = position(1) + L*sin(theta);
 tipY = pivotY + L*cos(theta);
@@ -139,38 +169,43 @@ pendulum = plot([position(1), tipX], [pivotY, tipY], 'r-', 'LineWidth', 6);
 topMarker = plot(tipX, tipY, 'o', 'MarkerSize', 16, 'MarkerFaceColor', 'r', 'MarkerEdgeColor', 'k');
 timeLabel = text(min(position)-0.45, 0.95, '', 'FontSize', 12);
 video = VideoWriter('robot_animation.mp4', 'MPEG-4');
-video.FrameRate = 320;
+video.FrameRate = 30;
 open(video);
+numberOfFrames = 240;
+frameTimes = linspace(0, 8, numberOfFrames);
 
-for k = 1:5:length(t)
-    x = position(k);
-    theta = z(k,3);
-    tipX = x + L*sin(theta);
-    tipY = pivotY + L*cos(theta);
+for k = 1:numberOfFrames
+    currentTime = frameTimes(k);
+    x = interp1(t, position, currentTime);
+    theta = interp1(t, z(:,3), currentTime);
     set(cart, 'Position', [x-cartWidth/2, cartY, cartWidth, cartHeight]);
     set(wheel1, 'Position', [x-0.11-wheelRadius, 0, 2*wheelRadius, 2*wheelRadius]);
     set(wheel2, 'Position', [x+0.11-wheelRadius, 0, 2*wheelRadius, 2*wheelRadius]);
+    tipX = x + L*sin(theta);
+    tipY = pivotY + L*cos(theta);
     set(pendulum, 'XData', [x, tipX], 'YData', [pivotY, tipY]);
     set(topMarker, 'XData', tipX, 'YData', tipY);
-    set(timeLabel, 'String', sprintf('Time = %.2f s', t(k)));
+    set(timeLabel, 'String', sprintf('Time = %.2f s', currentTime));
     drawnow;
     writeVideo(video, getframe(gcf));
 end
 
 close(video);
 
-% Robot equations with feedback, command, and external push
 function dz = robotDynamics(t,z,A,B,K,Nbar)
-    if t >= 4
-        reference = 0.10;
-    else
-        reference = 0;
-    end
-    if t >= 2.0 && t <= 2.1
-        push = 1.0;
-    else
-        push = 0;
-    end
-    u = -K*z + Nbar*reference + push;
-    dz = A*z + B*u;
+
+if t >= 4
+    reference = 0.10;
+else
+    reference = 0;
+end
+
+if t >= 2.0 && t <= 2.1
+    push = 1.0;
+else
+    push = 0;
+end
+
+u = -K*z + Nbar*reference + push;
+dz = A*z + B*u;
 end
